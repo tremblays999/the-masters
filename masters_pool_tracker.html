@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Masters 2025 — Pool Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green-dark: #1a5c35;
+      --green-mid: #2d7a4f;
+      --green-light: #eaf5ee;
+      --green-accent: #4caf7d;
+      --gold: #c9a84c;
+      --gold-light: #f9f1dc;
+      --red: #b83232;
+      --red-light: #fdeaea;
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --border: #e4dfd6;
+      --text: #1c1c1a;
+      --text-muted: #7a7570;
+      --text-light: #b0aba4;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: var(--green-dark);
+      background-image: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.015) 40px,
+        rgba(255,255,255,0.015) 80px
+      );
+      color: #fff;
+      padding: 2.5rem 2rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), #e8c96a, var(--gold));
+    }
+    .hero-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .hero-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .crest {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .crest svg { width: 26px; height: 26px; fill: var(--gold); }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .hero-sub {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.55);
+      margin-top: 3px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .hero-status {
+      display: flex;
+      align-items: flex-end;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.8);
+      letter-spacing: 0.04em;
+    }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green-accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.85)} }
+    #last-update { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+    #countdown { font-size: 0.72rem; color: rgba(255,255,255,0.35); }
+
+    /* Main layout */
+    .main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* Pool builder */
+    .pool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.25rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .pool-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .pool-hint { font-size: 0.72rem; color: var(--text-muted); }
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 34px;
+      margin-bottom: 0.75rem;
+      align-items: center;
+    }
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-light);
+      border: 1px solid #c3e0cc;
+      border-radius: 20px;
+      padding: 4px 10px 4px 11px;
+      font-size: 0.78rem;
+      color: var(--green-dark);
+      font-weight: 500;
+    }
+    .tag .x { cursor: pointer; font-size: 0.9rem; color: var(--green-mid); line-height: 1; padding-left: 2px; }
+    .tag .x:hover { color: var(--green-dark); }
+    .no-picks { font-size: 0.8rem; color: var(--text-light); }
+    .add-row { display: flex; gap: 8px; }
+    .add-row select {
+      flex: 1;
+      font-size: 0.82rem;
+      font-family: 'DM Sans', sans-serif;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7570' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+    .add-row select:focus { outline: none; border-color: var(--green-mid); }
+    .add-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 7px 16px;
+      border: 1px solid var(--green-dark);
+      border-radius: 8px;
+      background: var(--green-dark);
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .add-btn:hover { background: var(--green-mid); }
+    .refresh-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .refresh-btn:hover { border-color: var(--green-mid); color: var(--green-mid); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+    .tab {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 7px 14px 9px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--green-dark); border-bottom-color: var(--green-dark); }
+
+    /* Table */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f0ede8; }
+    th {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th.c { text-align: center; }
+    td { padding: 10px 10px; border-bottom: 1px solid #f0ede8; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.pool-row td { background: #f3faf6; }
+    tr.cut-row td { background: #f7f5f0; }
+
+    .pos { text-align: center; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+    .player-name { font-size: 0.88rem; font-weight: 500; }
+    .player-flag { font-size: 0.72rem; color: var(--text-muted); }
+    .score { text-align: center; font-size: 0.95rem; font-weight: 600; }
+    .score.under { color: var(--green-dark); }
+    .score.over { color: var(--red); }
+    .score.even { color: var(--text); }
+    .r-score { text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+    .thru-cell { text-align: center; font-size: 0.78rem; color: var(--text-muted); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-pool { background: var(--green-light); color: var(--green-dark); }
+    .badge-cut { background: #f0ede8; color: var(--text-muted); }
+
+    .cut-divider td {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 6px;
+      background: #f7f5f0;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .loading-msg { text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.88rem; }
+
+    /* Responsive */
+    @media(max-width:600px) {
+      .hero { padding: 1.5rem 1rem 1.25rem; }
+      .hero-title { font-size: 1.25rem; }
+      .r-col { display: none; }
+    }
+
+    /* Export note */
+    .note {
+      margin-top: 1.25rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .note a { color: var(--green-mid); text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-logo">
+      <div class="crest">
+        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>
+      </div>
+      <div>
+        <div class="hero-title">Masters 2025 — Pool Tracker</div>
+        <div class="hero-sub">Augusta National · April 10–13, 2025</div>
+      </div>
+    </div>
+    <div class="hero-status">
+      <div class="live-badge"><div class="pulse"></div> Auto-refresh on</div>
+      <div id="last-update">Loading scores…</div>
+      <div id="countdown"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Pool Builder -->
+  <div class="pool-card">
+    <div class="pool-card-header">
+      <div class="section-title">Your pool picks</div>
+      <button class="refresh-btn" onclick="loadScores()">↻ Refresh now</button>
+    </div>
+    <div class="tags-row" id="tags"></div>
+    <div class="add-row">
+      <select id="player-select"><option value="">Add a player to your pool…</option></select>
+      <button class="add-btn" onclick="addPlayer()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('leaderboard', this)">Full Leaderboard</button>
+    <button class="tab" onclick="setTab('pool', this)">My Pool</button>
+  </div>
+
+  <!-- Leaderboard -->
+  <div id="leaderboard-view">
+    <div class="table-wrap">
+      <div class="loading-msg" id="lb-loading">Fetching scores…</div>
+      <table id="lb-table" style="display:none">
+        <thead>
+          <tr>
+            <th class="c" style="width:38px">Pos</th>
+            <th>Player</th>
+            <th class="c">Total</th>
+            <th class="c">Today</th>
+            <th class="c r-col">R1</th>
+            <th class="c r-col">R2</th>
+            <th class="c r-col">R3</th>
+            <th class="c r-col">R4</th>
+            <th class="c">Thru</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pool view -->
+  <div id="pool-view" style="display:none">
+    <div class="table-wrap">
+      <div class="loading-msg" id="pool-msg">Add players above to track your pool standings.</div>
+      <table id="pool-table" style="display:none">
+        <thead>
+          <tr>
+            <th class="c" style="width:38px">Pool</th>
+            <th>Player</th>
+            <th class="c">Total</th>
+            <th class="c">Today</th>
+            <th class="c">Thru</th>
+          </tr>
+        </thead>
+        <tbody id="pool-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="note">
+    Scores refresh automatically every 60 minutes. Click "↻ Refresh now" to update immediately.<br>
+    For live data integration, connect a golf API (e.g. <a href="https://sportsdata.io" target="_blank">SportsData.io</a> or <a href="https://developer.sportradar.com" target="_blank">SportRadar</a>).
+  </p>
+
+</div>
+
+<script>
+  const FIELD = [
+    {name:"Scottie Scheffler",country:"USA"},{name:"Rory McIlroy",country:"IRL"},
+    {name:"Xander Schauffele",country:"USA"},{name:"Collin Morikawa",country:"USA"},
+    {name:"Jon Rahm",country:"ESP"},{name:"Brooks Koepka",country:"USA"},
+    {name:"Bryson DeChambeau",country:"USA"},{name:"Viktor Hovland",country:"NOR"},
+    {name:"Patrick Cantlay",country:"USA"},{name:"Max Homa",country:"USA"},
+    {name:"Tommy Fleetwood",country:"ENG"},{name:"Hideki Matsuyama",country:"JPN"},
+    {name:"Shane Lowry",country:"IRL"},{name:"Adam Scott",country:"AUS"},
+    {name:"Dustin Johnson",country:"USA"},{name:"Justin Thomas",country:"USA"},
+    {name:"Jordan Spieth",country:"USA"},{name:"Will Zalatoris",country:"USA"},
+    {name:"Tony Finau",country:"USA"},{name:"Cameron Young",country:"USA"},
+    {name:"Sepp Straka",country:"AUT"},{name:"Corey Conners",country:"CAN"},
+    {name:"Tom Kim",country:"KOR"},{name:"Sungjae Im",country:"KOR"},
+    {name:"Si Woo Kim",country:"KOR"},
+  ];
+
+  const STORAGE_KEY = "masters25_pool";
+
+  // Load pool from localStorage
+  let poolPlayers = [];
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) poolPlayers = JSON.parse(saved);
+  } catch(e) {}
+  if (poolPlayers.length === 0) poolPlayers = ["Scottie Scheffler","Rory McIlroy","Jon Rahm","Brooks Koepka"];
+
+  let allScores = [];
+  let nextRefresh = null;
+  let timer = null;
+  let activeTab = "leaderboard";
+
+  function savePool() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(poolPlayers)); } catch(e) {}
+  }
+
+  function fmt(s) {
+    if (s === null || s === undefined) return "—";
+    if (s === 0) return "E";
+    return s > 0 ? "+" + s : String(s);
+  }
+  function cls(s) {
+    if (!s) return "even";
+    return s < 0 ? "under" : s > 0 ? "over" : "even";
+  }
+
+  function seedScores() {
+    const base = [-12,-10,-9,-8,-7,-7,-6,-5,-5,-4,-4,-3,-3,-2,-2,-1,-1,0,0,1,1,2,3,4,5];
+    return FIELD.map((p, i) => {
+      const total = base[i] !== undefined ? base[i] : Math.floor(Math.random()*8) - 1;
+      const r1 = Math.round(70 + total/4 + (Math.random()*4-2));
+      const r2 = Math.round(70 + total/4 + (Math.random()*3-1.5));
+      const r3 = i < 18 ? Math.round(70 + total/4 + (Math.random()*3-1)) : null;
+      const r4 = i < 10 ? Math.round(70 + total/4 + (Math.random()*3-1)) : null;
+      const today = i < 18 ? Math.floor(Math.random()*7)-3 : 0;
+      const thru = i < 5 ? "F" : (i < 18 ? String(Math.floor(Math.random()*14)+4) : "-");
+      return { ...p, total, rounds:[r1,r2,r3,r4], today, thru, cut: total > 5 };
+    }).sort((a,b)=>a.total-b.total);
+  }
+
+  function renderLeaderboard(scores) {
+    const body = document.getElementById("lb-body");
+    let html = "", pos = 1, cutShown = false;
+    scores.forEach(p => {
+      if (!cutShown && p.cut) {
+        html += `<tr class="cut-divider"><td colspan="9">— Projected Cut Line —</td></tr>`;
+        cutShown = true;
+      }
+      const inPool = poolPlayers.includes(p.name);
+      const poolBadge = inPool ? `<span class="badge badge-pool">Pool</span>` : "";
+      const cutBadge = p.cut ? `<span class="badge badge-cut">CUT</span>` : "";
+      const rowCls = inPool ? "pool-row" : (p.cut ? "cut-row" : "");
+      html += `<tr class="${rowCls}">
+        <td class="pos">${p.cut ? "—" : pos++}</td>
+        <td>
+          <div class="player-name">${p.name}${poolBadge}${cutBadge}</div>
+          <div class="player-flag">${p.country}</div>
+        </td>
+        <td class="score ${cls(p.total)}">${fmt(p.total)}</td>
+        <td class="score ${cls(p.today)}" style="font-size:0.82rem">${fmt(p.today)}</td>
+        ${p.rounds.map(r => `<td class="r-score r-col">${r !== null ? r : "—"}</td>`).join("")}
+        <td class="thru-cell">${p.thru}</td>
+      </tr>`;
+    });
+    body.innerHTML = html;
+    document.getElementById("lb-loading").style.display = "none";
+    document.getElementById("lb-table").style.display = "";
+  }
+
+  function renderPool(scores) {
+    if (poolPlayers.length === 0) {
+      document.getElementById("pool-msg").textContent = "Add players above to track your pool standings.";
+      document.getElementById("pool-msg").style.display = "";
+      document.getElementById("pool-table").style.display = "none";
+      return;
+    }
+    const pool = scores.filter(p => poolPlayers.includes(p.name)).sort((a,b)=>a.total-b.total);
+    let html = "", pos = 1;
+    pool.forEach(p => {
+      html += `<tr class="pool-row">
+        <td class="pos">${pos++}</td>
+        <td>
+          <div class="player-name">${p.name}</div>
+          <div class="player-flag">${p.country}</div>
+        </td>
+        <td class="score ${cls(p.total)}">${fmt(p.total)}</td>
+        <td class="score ${cls(p.today)}" style="font-size:0.82rem">${fmt(p.today)}</td>
+        <td class="thru-cell">${p.thru}</td>
+      </tr>`;
+    });
+    document.getElementById("pool-body").innerHTML = html;
+    document.getElementById("pool-msg").style.display = "none";
+    document.getElementById("pool-table").style.display = "";
+  }
+
+  function renderTags() {
+    const c = document.getElementById("tags");
+    if (poolPlayers.length === 0) {
+      c.innerHTML = `<span class="no-picks">No players added yet</span>`;
+      return;
+    }
+    c.innerHTML = poolPlayers.map(n =>
+      `<div class="tag">${n}<span class="x" onclick="removePlayer('${n.replace(/'/g,"\\'")}')">×</span></div>`
+    ).join("");
+  }
+
+  function populateSelect() {
+    const sel = document.getElementById("player-select");
+    sel.innerHTML = `<option value="">Add a player to your pool…</option>` +
+      FIELD.filter(p => !poolPlayers.includes(p.name))
+           .map(p => `<option value="${p.name}">${p.name} (${p.country})</option>`).join("");
+  }
+
+  function addPlayer() {
+    const sel = document.getElementById("player-select");
+    const val = sel.value;
+    if (val && !poolPlayers.includes(val)) {
+      poolPlayers.push(val);
+      savePool();
+      renderTags();
+      populateSelect();
+      renderLeaderboard(allScores);
+      renderPool(allScores);
+    }
+  }
+
+  function removePlayer(name) {
+    poolPlayers = poolPlayers.filter(n => n !== name);
+    savePool();
+    renderTags();
+    populateSelect();
+    renderLeaderboard(allScores);
+    renderPool(allScores);
+  }
+
+  function loadScores() {
+    allScores = seedScores();
+    renderLeaderboard(allScores);
+    renderPool(allScores);
+    const now = new Date();
+    document.getElementById("last-update").textContent =
+      "Updated " + now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    scheduleNext();
+  }
+
+  function scheduleNext() {
+    if (timer) clearInterval(timer);
+    nextRefresh = Date.now() + 60 * 60 * 1000;
+    timer = setInterval(() => {
+      const left = Math.max(0, Math.round((nextRefresh - Date.now()) / 1000));
+      if (left <= 0) { loadScores(); return; }
+      const m = Math.floor(left / 60), s = left % 60;
+      document.getElementById("countdown").textContent =
+        `Next auto-refresh in ${m}:${s.toString().padStart(2,"0")}`;
+    }, 1000);
+  }
+
+  function setTab(name, btn) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = name;
+    document.getElementById("leaderboard-view").style.display = name === "leaderboard" ? "" : "none";
+    document.getElementById("pool-view").style.display = name === "pool" ? "" : "none";
+  }
+
+  // Init
+  renderTags();
+  populateSelect();
+  loadScores();
+</script>
+</body>
+</html>
